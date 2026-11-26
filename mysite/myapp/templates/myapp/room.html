@@ -1,6 +1,22 @@
-This is a {{ chatroom.name }} chatroom
+This is a {{ chatroom.name }} chatroom {{ chatroom.slug|json_script:"json-chatroomname" }}
 <form method="post">
     {% csrf_token %}
     <input type="text" name="message" placeholder="Type your message">
     <button type="submit">Send</button>
 </form>
+<script>
+    const chatRoomName = JSON.parse(document.getElementById('chatroomname').textContent);
+    const chatSocket = new WebSocket(
+        'ws://' + window.location.host +
+        '/ws/' + chatRoomName + '/'
+    );
+
+    chatSocket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        console.log(data);
+    };
+
+    chatSocket.onclose = function(e) {
+        console.error('Chat socket closed');
+    };
+</script>
