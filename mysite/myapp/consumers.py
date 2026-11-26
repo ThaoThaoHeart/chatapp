@@ -21,3 +21,4 @@ class ChatConsumer(AsyncWebsocketConsumer):
             self.channel_name
         )
         print(f'Disconnected from room: {self.room_name}')
+        
