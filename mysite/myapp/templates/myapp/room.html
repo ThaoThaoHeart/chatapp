@@ -1,1 +1,6 @@
 This is a {{ chatroom.name }} chatroom
+<form method="post">
+    {% csrf_token %}
+    <input type="text" name="message" placeholder="Type your message">
+    <button type="submit">Send</button>
+</form>
