@@ -1,6 +1,8 @@
 This is a {{ chatroom.name }} chatroom 
 {{ request.user.username|json_script:"json-username" }}
 {{ chatroom.slug|json_script:"json-chatroomname" }}
+
+<div id="chat-messages"></div>
 <form method="post">
     {% csrf_token %}
     <input type="text" name="message" placeholder="Type your message" id="message-input">
@@ -16,6 +18,14 @@ This is a {{ chatroom.name }} chatroom
 
     chatSocket.onmessage = function(e) {
         console.log('This is a message')
+        const data = JSON.parse(e.data);
+        if(data.message) {
+            console.log('Received message:', data.message);
+            let html = data.username + ': ' + data.message + '<br>';
+            document.getElementById('chat-messages').innerHTML += html;
+        }else{
+            alert('Message was empty.');
+        }
     };
 
     chatSocket.onclose = function(e) {
@@ -27,8 +37,9 @@ This is a {{ chatroom.name }} chatroom
         const messageInput = document.getElementById('message-input');
         const message = messageInput.value;
         chatSocket.send(JSON.stringify({
-            'message': message,
-            'username': username
+            message: message,
+            username: username,
+            room: chatRoomName,
         }));
         console.log('Sent message:', message);
         messageInput.value = '';
