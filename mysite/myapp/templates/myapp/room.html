@@ -2,7 +2,11 @@ This is a {{ chatroom.name }} chatroom
 {{ request.user.username|json_script:"json-username" }}
 {{ chatroom.slug|json_script:"json-chatroomname" }}
 
-<div id="chat-messages"></div>
+<div id="chat-messages">
+    {% for message in messages %}
+        {{ message.user.username }}: {{ message.message }}</br>
+    {% endfor %}
+</div>
 <form method="post">
     {% csrf_token %}
     <input type="text" name="message" placeholder="Type your message" id="message-input">

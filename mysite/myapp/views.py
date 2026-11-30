@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from .models import ChatRoom
+from .models import ChatRoom, ChatMessage
 
 def index(request):
     chatrooms = ChatRoom.objects.all()
@@ -7,4 +7,5 @@ def index(request):
 
 def chatroom(request, slug):
     chatroom = ChatRoom.objects.get(slug=slug)
-    return render(request, 'myapp/room.html', {'chatroom': chatroom})
+    message = ChatMessage.objects.filter(room=chatroom)[0:25]
+    return render(request, 'myapp/room.html', {'chatroom': chatroom, 'messages': message})
