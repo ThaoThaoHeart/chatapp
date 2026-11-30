@@ -1,22 +1,36 @@
-This is a {{ chatroom.name }} chatroom {{ chatroom.slug|json_script:"json-chatroomname" }}
+This is a {{ chatroom.name }} chatroom 
+{{ request.user.username|json_script:"json-username" }}
+{{ chatroom.slug|json_script:"json-chatroomname" }}
 <form method="post">
     {% csrf_token %}
-    <input type="text" name="message" placeholder="Type your message">
-    <button type="submit">Send</button>
+    <input type="text" name="message" placeholder="Type your message" id="message-input">
+    <button id="send-button" type="submit">Send</button>
 </form>
 <script>
-    const chatRoomName = JSON.parse(document.getElementById('chatroomname').textContent);
+    const username = JSON.parse(document.getElementById('json-username').textContent);
+    const chatRoomName = JSON.parse(document.getElementById('json-chatroomname').textContent);
     const chatSocket = new WebSocket(
         'ws://' + window.location.host +
         '/ws/' + chatRoomName + '/'
     );
 
     chatSocket.onmessage = function(e) {
-        const data = JSON.parse(e.data);
-        console.log(data);
+        console.log('This is a message')
     };
 
     chatSocket.onclose = function(e) {
         console.error('Chat socket closed');
+    };
+
+    document.getElementById('send-button').onclick = function(e) {
+        e.preventDefault();
+        const messageInput = document.getElementById('message-input');
+        const message = messageInput.value;
+        chatSocket.send(JSON.stringify({
+            'message': message,
+            'username': username
+        }));
+        console.log('Sent message:', message);
+        messageInput.value = '';
     };
 </script>
